@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pre-Calc Flashcards</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: #000;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      background: #000;
+      min-height: 100vh;
+      position: relative;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+    }
+
+    /* Instagram-like header */
+    .header {
+      position: sticky;
+      top: 0;
+      background: rgba(0,0,0,0.9);
+      backdrop-filter: blur(10px);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      border-bottom: 1px solid #262626;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .progress-badge {
+      background: #0095f6;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Flashcard posts */
+    .post {
+      min-height: calc(100vh - 60px);
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      padding-top: 80px;
+      border-bottom: 1px solid #262626;
+    }
+
+    .post-number {
+      color: #a8a8a8;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .post-number .dot {
+      width: 6px;
+      height: 6px;
+      background: #0095f6;
+      border-radius: 50%;
+    }
+
+    .post-content {
+      background: #1a1a1a;
+      border-radius: 16px;
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .concept-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+
+    .concept-formula {
+      background: #262626;
+      padding: 16px;
+      border-radius: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 18px;
+      color: #00d4ff;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .concept-explanation {
+      color: #a8a8a8;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .concept-example {
+      background: #1a3d1a;
+      border-left: 3px solid #00ff88;
+      padding: 12px 16px;
+      margin-top: 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: #b8ffb8;
+    }
+
+    .swipe-hint {
+      text-align: center;
+      color: #666;
+      font-size: 12px;
+      margin-top: 16px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* Quiz Section */
+    .quiz-section {
+      min-height: 100vh;
+      scroll-snap-align: start;
+      padding: 20px;
+      padding-top: 80px;
+      border-bottom: 1px solid #262626;
+    }
+
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .quiz-header h2 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .quiz-header p {
+      color: #a8a8a8;
+      font-size: 14px;
+    }
+
+    .question-card {
+      background: #1a1a1a;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .question-number {
+      color: #0095f6;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 16px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option {
+      background: #262626;
+      padding: 14px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+
+    .option:hover {
+      background: #333;
+    }
+
+    .option.selected {
+      border-color: #0095f6;
+      background: #1a2a3a;
+    }
+
+    .option.correct {
+      border-color: #00ff88;
+      background: #1a3d1a;
+    }
+
+    .option.incorrect {
+      border-color: #ff4444;
+      background: #3d1a1a;
+    }
+
+    .submit-quiz {
+      background: #0095f6;
+      color: #fff;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    .submit-quiz:hover {
+      background: #0077cc;
+    }
+
+    .submit-quiz:disabled {
+      background: #666;
+      cursor: not-allowed;
+    }
+
+    /* Results */
+    .results {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0095f6, #00d4ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 36px;
+      font-weight: 700;
+    }
+
+    .results h3 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .results p {
+      color: #a8a8a8;
+      margin-bottom: 24px;
+    }
+
+    .reset-btn {
+      background: #262626;
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: #333;
+    }
+
+    /* Progress indicator dots */
+    .progress-dots {
+      position: fixed;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 50;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #444;
+      transition: all 0.3s;
+    }
+
+    .dot.active {
+      background: #0095f6;
+      transform: scale(1.3);
+    }
+
+    .dot.completed {
+      background: #00ff88;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container" id="app">
+    <div class="header">
+      <h1>📐 Pre-Calc Master</h1>
+      <div class="progress-badge" id="progressBadge">0/9</div>
+    </div>
+
+    <div class="progress-dots" id="progressDots"></div>
+
+    <div id="postsContainer"></div>
+
+    <div class="quiz-section" id="quizSection">
+      <div class="quiz-header">
+        <h2>📝 Quick Quiz</h2>
+        <p>Test your knowledge!</p>
+      </div>
+      <div id="questionsContainer"></div>
+      <button class="submit-quiz" id="submitQuiz" onclick="submitQuiz()">Submit Answers</button>
+      <div class="results" id="results" style="display: none;"></div>
+      <button class="reset-btn" id="resetBtn" onclick="resetProgress()" style="display: none;">Start Over</button>
+    </div>
+  </div>
+
+  <script>
+    // Pre-Calc Flashcard Data
+    const flashcards = [
+      {
+        id: 1,
+        title: "Quadratic Formula",
+        formula: "x = (-b ± √(b²-4ac)) / 2a",
+        explanation: "The quadratic formula finds roots of any quadratic equation ax² + bx + c = 0. The part under the square root (b²-4ac) is called the discriminant.",
+        example: "For x² + 5x + 6 = 0: a=1, b=5, c=6 → x = (-5 ± √1) / 2 = -2 or -3"
+      },
+      {
+        id: 2,
+        title: "Law of Exponents",
+        formula: "aᵐ · aⁿ = aᵐ⁺ⁿ\naᵐ / aⁿ = aᵐ⁻ⁿ\n(aᵐ)ⁿ = aᵐⁿ",
+        explanation: "These rules govern how to combine powers with the same base. Remember: multiply = add exponents, divide = subtract exponents.",
+        example: "x³ · x⁴ = x⁷ | (x²)³ = x⁶ | x⁵ / x² = x³"
+      },
+      {
+        id: 3,
+        title: "Logarithm Rules",
+        formula: "log(ab) = log(a) + log(b)\nlog(a/b) = log(a) - log(b)\nlog(aⁿ) = n·log(a)",
+        explanation: "Logarithms are the inverse of exponents. They turn multiplication into addition, division into subtraction.",
+        example: "log(100) = 2 because 10² = 100 | log₂(8) = 3 because 2³ = 8"
+      },
+      {
+        id: 4,
+        title: "Trigonometric Identities",
+        formula: "sin²θ + cos²θ = 1\ntan θ = sin θ / cos θ\n1 + tan²θ = sec²θ",
+        explanation: "These fundamental identities relate the trig functions. They're essential for simplifying expressions and solving equations.",
+        example: "If sin θ = 0.6, then cos θ = √(1-0.36) = 0.8 (for acute angles)"
+      },
+      {
+        id: 5,
+        title: "Slope Formula",
+        formula: "m = (y₂ - y₁) / (x₂ - x₁)",
+        explanation: "The slope (m) measures steepness. Positive slopes go up, negative go down, zero is horizontal, undefined is vertical.",
+        example: "Points (1,2) and (4,8): m = (8-2)/(4-1) = 6/3 = 2"
+      },
+      {
+        id: 6,
+        title: "Distance Formula",
+        formula: "d = √[(x₂-x₁)² + (y₂-y₁)²]",
+        explanation: "Derived from the Pythagorean theorem. Finds the straight-line distance between two points in a coordinate plane.",
+        example: "Distance from (0,0) to (3,4): √(9+16) = √25 = 5"
+      },
+      {
+        id: 7,
+        title: "Arithmetic Sequence",
+        formula: "aₙ = a₁ + (n-1)d\nSₙ = n(a₁ + aₙ)/2",
+        explanation: "A sequence where you add a constant (d) each time. The formula finds any term (aₙ) or the sum (Sₙ).",
+        example: "2, 5, 8, 11... with d=3. a₁₀ = 2 + 9(3) = 29"
+      },
+      {
+        id: 8,
+        title: "Geometric Sequence",
+        formula: "aₙ = a₁ · rⁿ⁻¹\nSₙ = a₁(1-rⁿ)/(1-r)",
+        explanation: "A sequence where you multiply by a constant (r) each time. Used for growth, decay, and compound interest.",
+        example: "2, 6, 18, 54... with r=3. a₅ = 2 · 3⁴ = 162"
+      },
+      {
+        id: 9,
+        title: "Complex Numbers",
+        formula: "i = √(-1)\na + bi\n(a+bi)(a-bi) = a² + b²",
+        explanation: "Extend real numbers to include i (imaginary unit). Operations work like polynomials, with i² = -1.",
+        example: "(3+2i) + (1+4i) = 4+6i | (3+2i)(3-2i) = 9+4 = 13"
+      }
+    ];
+
+    // Quiz Questions
+    const quizQuestions = [
+      {
+        question: "For the equation x² - 5x + 6 = 0, what are the roots?",
+        options: ["x = 2, x = 3", "x = 1, x = 6", "x = -2, x = -3", "x = 0, x = 5"],
+        correct: 0
+      },
+      {
+        question: "Simplify: x⁵ · x³",
+        options: ["x⁸", "x¹⁵", "x²", "x⁵⁻³"],
+        correct: 0
+      },
+      {
+        question: "If log(x) = 3, what is x?",
+        options: ["100", "1000", "30", "10"],
+        correct: 1
+      },
+      {
+        question: "What is sin²θ + cos²θ equal to?",
+        options: ["1", "tan²θ", "sec²θ", "0"],
+        correct: 0
+      },
+      {
+        question: "Find the slope between (2,3) and (6,11)",
+        options: ["2", "4", "8", "0.5"],
+        correct: 0
+      }
+    ];
+
+    let currentPost = 0;
+    let answers = {};
+
+    // Initialize app
+    function init() {
+      loadProgress();
+      renderFlashcards();
+      renderQuiz();
+      updateProgressDots();
+    }
+
+    function renderFlashcards() {
+      const container = document.getElementById('postsContainer');
+      container.innerHTML = flashcards.map((card, index) => `
+        <div class="post" id="post-${index}" data-index="${index}">
+          <div class="post-number">
+            <span class="dot"></span>
+            Post ${index + 1} of ${flashcards.length}
+          </div>
+          <div class="post-content">
+            <div class="concept-title">${card.title}</div>
+            <div class="concept-formula">${card.formula}</div>
+            <div class="concept-explanation">${card.explanation}</div>
+            <div class="concept-example">💡 ${card.example}</div>
+          </div>
+          <div class="swipe-hint">↑ Swipe up for next card</div>
+        </div>
+      `).join('');
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = quizQuestions.map((q, index) => `
+        <div class="question-card">
+          <div class="question-number">Question ${index + 1}</div>
+          <div class="question-text">${q.question}</div>
+          <div class="options">
+            ${q.options.map((opt, optIndex) => `
+              <div class="option" data-q="${index}" data-opt="${optIndex}" onclick="selectOption(${index}, ${optIndex})">
+                ${opt}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectOption(questionIndex, optionIndex) {
+      // Clear previous selection for this question
+      document.querySelectorAll(`.option[data-q="${questionIndex}"]`).forEach(opt => {
+        opt.classList.remove('selected');
+      });
+      
+      // Select new option
+      document.querySelector(`.option[data-q="${questionIndex}"][data-opt="${optionIndex}"]`).classList.add('selected');
+      answers[questionIndex] = optionIndex;
+      saveProgress();
+    }
+
+    function submitQuiz() {
+      let score = 0;
+      
+      quizQuestions.forEach((q, index) => {
+        const selected = answers[index];
+        const options = document.querySelectorAll(`.option[data-q="${index}"]`);
+        
+        options.forEach((opt, optIndex) => {
+          opt.style.pointerEvents = 'none';
+          if (optIndex === q.correct) {
+            opt.classList.add('correct');
+          } else if (optIndex === selected && selected !== q.correct) {
+            opt.classList.add('incorrect');
+          }
+        });
+
+        if (selected === q.correct) score++;
+      });
+
+      const percentage = Math.round((score / quizQuestions.length) * 100);
+      
+      document.getElementById('submitQuiz').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+      document.getElementById('resetBtn').style.display = 'block';
+      
+      document.getElementById('results').innerHTML = `
+        <div class="score-circle">${percentage}%</div>
+        <h3>${score}/${quizQuestions.length} Correct!</h3>
+        <p>${percentage >= 80 ? 'Excellent work! 🎉' : percentage >= 60 ? 'Good effort! 👍' : 'Keep practicing! 💪'}</p>
+      `;
+
+      // Save quiz score
+      const savedData = JSON.parse(localStorage.getItem('precalcProgress') || '{}');
+      savedData.quizScore = percentage;
+      savedData.quizCompleted = true;
+      localStorage.setItem('precalcProgress', JSON.stringify(savedData));
+    }
+
+    function updateProgressDots() {
+      const container = document.getElementById('progressDots');
+      const dots = '';
+      
+      for (let i = 0; i < flashcards.length + 1; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        if (i < currentPost) dot.classList.add('completed');
+        if (i === currentPost) dot.classList.add('active');
+        container.appendChild(dot);
+      }
+    }
+
+    function loadProgress() {
+      const saved = JSON.parse(localStorage.getItem('precalcProgress') || '{}');
+      currentPost = saved.currentPost || 0;
+      answers = saved.answers || {};
+      
+      if (saved.quizCompleted) {
+        submitQuiz();
+      }
+      
+      document.getElementById('progressBadge').textContent = `${currentPost}/9`;
+      
+      // Restore selected answers
+      Object.keys(answers).forEach(q => {
+        const opt = document.querySelector(`.option[data-q="${q}"][data-opt="${answers[q]}"]`);
+        if (opt) opt.classList.add('selected');
+      });
+    }
+
+    function saveProgress() {
+      const savedData = {
+        currentPost: currentPost,
+        answers: answers
+      };
+      localStorage.setItem('precalcProgress', JSON.stringify(savedData));
+    }
+
+    function resetProgress() {
+      localStorage.removeItem('precalcProgress');
+      location.reload();
+    }
+
+    // Track scroll position
+    const app = document.getElementById('app');
+    app.addEventListener('scroll', () => {
+      const scrollTop = app.scrollTop;
+      const postHeight = window.innerHeight - 60;
+      const newPost = Math.round(scrollTop / postHeight);
+      
+      if (newPost !== currentPost && newPost >= 0 && newPost <= flashcards.length) {
+        currentPost = newPost;
+        document.getElementById('progressBadge').textContent = `${Math.min(currentPost, 9)}/9`;
+        saveProgress();
+        
+        // Update dots
+        document.querySelectorAll('.dot').forEach((dot, i) => {
+          dot.classList.remove('active');
+          if (i < currentPost) dot.classList.add('completed');
+          if (i === currentPost) dot.classList.add('active');
+        });
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
